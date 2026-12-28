@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <script src="demo-api.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Есептер - SRC Avto</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="vendor/chart.umd.min.js"></script>
+    <style>
+        .reports-section {
+            padding: 60px 8%;
+            background: #f8f9fa;
+            min-height: 80vh;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.revenue {
+            border-left: 5px solid #27ae60;
+        }
+        
+        .stat-card.expenses {
+            border-left: 5px solid #e74c3c;
+        }
+        
+        .stat-card.profit {
+            border-left: 5px solid #3498db;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .expense-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .expense-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .master-performance {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .master-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .progress {
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #007bff;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <header class="src-header">
+        <div class="logo">SRC<span>Avto</span></div>
+        <nav>
+            <a href="index.html">Басты бет</a>
+            <a href="cars.html">Көліктер</a>
+            <a href="masters.html">Мастерлер</a>
+            <a href="reports.html" class="active">Есептер</a>
+            <a href="admin.html">Админ</a>
+        </nav>
+    </header>
+
+    <section class="reports-section">
+        <h1>Компания есептері</h1>
+        
+        <!-- Негізгі статистика -->
+        <div class="stats-grid">
+            <div class="stat-card revenue">
+                <h3>Айлық табыс</h3>
+                <div class="stat-number" id="monthlyRevenue">0 ₸</div>
+                <p id="revenueChange">Өткен аймен салыстырғанда: 0%</p>
+            </div>
+            
+            <div class="stat-card expenses">
+                <h3>Айлық шығын</h3>
+                <div class="stat-number" id="monthlyExpenses">0 ₸</div>
+                <p id="expenseBreakdown">Топтастырылған шығындар</p>
+            </div>
+            
+            <div class="stat-card profit">
+                <h3>Таза пайда</h3>
+                <div class="stat-number" id="netProfit">0 ₸</div>
+                <p id="profitMargin">Пайда мөлшері: 0%</p>
+            </div>
+        </div>
+        
+        <!-- Мастерлердің өнімділігі -->
+        <div class="chart-container">
+            <h2>Мастерлердің өнімділігі</h2>
+            <div class="master-performance" id="masterPerformance">
+                <!-- Мастерлер мұнда жүктеледі -->
+            </div>
+        </div>
+        
+        <!-- Графиктер -->
+        <div class="chart-container">
+            <h2>Айлық табыс графигі</h2>
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <h2>Шығындардың бөлінуі</h2>
+            <canvas id="expensesChart" height="100"></canvas>
+            
+            <div class="expense-categories" id="expenseCategories">
+                <!-- Шығындар мұнда жүктеледі -->
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <h2>Пайда/Зиян динамикасы</h2>
+            <canvas id="profitChart" height="100"></canvas>
+        </div>
+        
+        <!-- Есепті жүктеу -->
+        <div class="chart-container">
+            <h2>Есептерді жүктеу</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn-report" onclick="downloadMonthlyReport()">
+                    📊 Айлық есеп
+                </button>
+                <button class="btn-report" onclick="downloadFinancialReport()">
+                    💰 Қаржылық есеп
+                </button>
+                <button class="btn-report" onclick="downloadSalesReport()">
+                    🚗 Сатылымдар есебі
+                </button>
+                <button class="btn-report" onclick="downloadExpensesReport()">
+                    📉 Шығындар есебі
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        let charts = {};
+        
+        async function loadReports() {
+            try {
+                const response = await fetch('/api/statistics');
+                const stats = await response.json();
+                
+                // Негізгі көрсеткіштер
+                document.getElementById('monthlyRevenue').textContent = 
+                    formatCurrency(stats.totalRevenue);
+                
+                document.getElementById('monthlyExpenses').textContent = 
+                    formatCurrency(stats.totalExpenses);
+                
+                document.getElementById('netProfit').textContent = 
+                    formatCurrency(stats.netProfit);
+                
+                const profitMargin = stats.totalRevenue > 0 ? 
+                    ((stats.netProfit / stats.totalRevenue) * 100).toFixed(1) : 0;
+                document.getElementById('profitMargin').textContent = `Пайда мөлшері: ${profitMargin}%`;
+                
+                // Мастерлердің өнімділігі
+                const masterPerformance = document.getElementById('masterPerformance');
+                if (stats.masterPerformance && stats.masterPerformance.length > 0) {
+                    masterPerformance.innerHTML = stats.masterPerformance.map(master => `
+                        <div class="master-card">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>${master.name}</strong><br>
+                                    <small>${master.position}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div>${master.monthlySales}/${master.monthlyTarget}</div>
+                                    <small>${master.achievement}%</small>
+                                </div>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: ${Math.min(master.achievement, 100)}%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <small>Жалпы: ${master.totalSales}</small>
+                                <small>Мақсат: ${master.monthlyTarget}</small>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    masterPerformance.innerHTML = '<p>Мастерлер жоқ</p>';
+                }
+                
+                // Шығындар тізімі
+                const categoriesDiv = document.getElementById('expenseCategories');
+                if (stats.expensesByCategory && stats.expensesByCategory.length > 0) {
+                    categoriesDiv.innerHTML = stats.expensesByCategory.map(item => `
+                        <div class="expense-item">
+                            <span>${item.category}</span>
+                            <strong>${formatCurrency(item.amount)}</strong>
+                        </div>
+                    `).join('');
+                } else {
+                    categoriesDiv.innerHTML = '<p>Шығындар жоқ</p>';
+                }
+                
+                // Графиктерді құру
+                createCharts(stats);
+                
+            } catch (error) {
+                console.error('Статистиканы жүктеу қатесі:', error);
+                alert('Статистиканы жүктеу кезінде қате орын алды');
+            }
+        }
+        
+        function createCharts(stats) {
+            // Ескі диаграммаларды жою
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            charts = {};
+            
+            // Табыс графигі
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            charts.revenue = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Қаң', 'Ақп', 'Нау', 'Сәу', 'Мам', 'Мау', 'Шіл', 'Там', 'Қыр', 'Қаз', 'Қар', 'Жел'],
+                    datasets: [{
+                        label: 'Табыс (млн ₸)',
+                        data: [85, 92, 78, 95, 88, 102, 115, 98, 105, 110, 95, 120],
+                        borderColor: '#27ae60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Млн ₸'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Шығындар графигі
+            const expensesCtx = document.getElementById('expensesChart').getContext('2d');
+            
+            // Шығындарды топтастыру
+            const expenseCategories = {};
+            if (stats.expensesByCategory) {
+                stats.expensesByCategory.forEach(expense => {
+                    if (!expenseCategories[expense.category]) {
+                        expenseCategories[expense.category] = 0;
+                    }
+                    expenseCategories[expense.category] += expense.amount;
+                });
+            }
+            
+            // Егер деректер жоқ болса, мысал деректерді қолдану
+            if (Object.keys(expenseCategories).length === 0) {
+                expenseCategories['Жалақы'] = 5000000;
+                expenseCategories['Коммуналдық'] = 1000000;
+                expenseCategories['Маркетинг'] = 2000000;
+                expenseCategories['Аренда'] = 1500000;
+            }
+            
+            charts.expenses = new Chart(expensesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(expenseCategories),
+                    datasets: [{
+                        data: Object.values(expenseCategories),
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#3498db',
+                            '#9b59b6',
+                            '#f1c40f',
+                            '#1abc9c',
+                            '#34495e'
+                        ]
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Пайда графигі
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+            charts.profit = new Chart(profitCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Қаң', 'Ақп', 'Нау', 'Сәу', 'Мам', 'Мау'],
+                    datasets: [{
+                        label: 'Пайда (млн ₸)',
+                        data: [4.5, 5.2, 3.8, 4.9, 4.2, 5.8],
+                        backgroundColor: [
+                            '#27ae60', '#27ae60', '#f1c40f', '#27ae60', '#f1c40f', '#27ae60'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Млн ₸'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function formatCurrency(amount) {
+            if (amount >= 1000000) {
+                return (amount / 1000000).toFixed(1) + ' млн ₸';
+            } else if (amount >= 1000) {
+                return (amount / 1000).toFixed(0) + ' мың ₸';
+            }
+            return new Intl.NumberFormat('kk-KZ').format(amount) + ' ₸';
+        }
+        
+        // Есептерді жүктеу функциялары
+        function downloadMonthlyReport() {
+            alert('Айлық есеп жүктелуде...');
+            // Бұл жерде серверден PDF немесе Excel файлын жүктеуге болады
+            const link = document.createElement('a');
+            link.href = '#';
+            link.download = 'SRC_Avto_Айлық_есеп.pdf';
+            link.click();
+        }
+        
+        function downloadFinancialReport() {
+            alert('Қаржылық есеп жүктелуде...');
+            const link = document.createElement('a');
+            link.href = '#';
+            link.download = 'SRC_Avto_Қаржылық_есеп.pdf';
+            link.click();
+        }
+        
+        function downloadSalesReport() {
+            alert('Сатылымдар есебі жүктелуде...');
+            const link = document.createElement('a');
+            link.href = '#';
+            link.download = 'SRC_Avto_Сатылымдар_есебі.pdf';
+            link.click();
+        }
+        
+        function downloadExpensesReport() {
+            alert('Шығындар есебі жүктелуде...');
+            const link = document.createElement('a');
+            link.href = '#';
+            link.download = 'SRC_Avto_Шығындар_есебі.pdf';
+            link.click();
+        }
+        
+        // CSS для кнопок
+        const style = document.createElement('style');
+        style.textContent = `
+            .btn-report {
+                background: #d50032;
+                color: white;
+                border: none;
+                padding: 12px 25px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 16px;
+                transition: background 0.3s;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .btn-report:hover {
+                background: #b3002a;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Бет жүктелгенде есептерді жүктеу
+        document.addEventListener('DOMContentLoaded', loadReports);
+    </script>
+</body>
+</html>

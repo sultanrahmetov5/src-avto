@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <script src="demo-api.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Біздің мастерлер - SRC Avto</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .masters-section {
+            padding: 60px 8%;
+            background: #f8f9fa;
+        }
+        
+        .masters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .master-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .master-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .master-photo {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .master-info {
+            padding: 20px;
+        }
+        
+        .master-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header class="src-header">
+        <div class="logo">SRC<span>Avto</span></div>
+        <nav>
+            <a href="index.html">Басты бет</a>
+            <a href="cars.html">Автомобильдер</a>
+            <a href="masters.html" class="active">Мастерлер</a>
+            <a href="company.html">Компания</a>
+            <a href="client.html">Менің кабинетім</a>
+        </nav>
+    </header>
+
+    <section class="masters-section">
+        <h1 style="text-align: center; margin-bottom: 20px;">Біздің мамандар</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 40px;">
+            Әрқайсысы өз саласында білікті мамандар
+        </p>
+        
+        <div class="masters-grid" id="mastersGrid">
+            <!-- Мастерлер мұнда жүктеледі -->
+        </div>
+    </section>
+
+    <script>
+        const masters = [
+            {
+                id: 1,
+                name: "Арнұр",
+                position: "Бас сату менеджері",
+                experience: "8 жыл",
+                photo: demoImage("Арнұр"),
+                monthlySales: 12,
+                totalCarsSold: 89,
+                rating: 4.8,
+                specialization: "Премиум автомобильдер"
+            },
+            {
+                id: 2,
+                name: "Қуандық",
+                position: "Сату менеджері",
+                experience: "5 жыл",
+                photo: demoImage("Қуандық"),
+                monthlySales: 8,
+                totalCarsSold: 56,
+                rating: 4.6,
+                specialization: "Орта клас автомобильдер"
+            },
+            {
+                id: 3,
+                name: "Данияр",
+                position: "Сату кеңесшісі",
+                experience: "3 жыл",
+                photo: demoImage("Данияр"),
+                monthlySales: 6,
+                totalCarsSold: 34,
+                rating: 4.5,
+                specialization: "Электр автомобильдер"
+            }
+        ];
+
+        function loadMasters() {
+            const grid = document.getElementById('mastersGrid');
+            grid.innerHTML = masters.map(master => `
+                <div class="master-card">
+                    <img src="${master.photo}" alt="${master.name}" class="master-photo">
+                    <div class="master-info">
+                        <h3>${master.name}</h3>
+                        <p><strong>Лауазымы:</strong> ${master.position}</p>
+                        <p><strong>Тәжірибе:</strong> ${master.experience}</p>
+                        <p><strong>Мамандануы:</strong> ${master.specialization}</p>
+                        
+                        <div class="master-stats">
+                            <div class="stat-item">
+                                <strong>Айлық сатылым:</strong>
+                                <div>${master.monthlySales}</div>
+                            </div>
+                            <div class="stat-item">
+                                <strong>Жалпы сатылым:</strong>
+                                <div>${master.totalCarsSold}</div>
+                            </div>
+                            <div class="stat-item">
+                                <strong>Рейтинг:</strong>
+                                <div>⭐ ${master.rating}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadMasters);
+    </script>
+</body>
+</html>

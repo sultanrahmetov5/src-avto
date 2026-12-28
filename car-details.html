@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <script src="demo-api.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомобиль детальдары - SRC Avto</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vendor/fa/css/all.min.css">
+    <style>
+        /* Специфические стили для страницы деталей */
+        .car-details-section {
+            padding: 40px 0;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Хлебные крошки */
+        .breadcrumbs {
+            background: white;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .breadcrumb-item {
+            display: inline;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .breadcrumb-item a {
+            color: #d50032;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb-item::after {
+            content: " / ";
+            margin: 0 5px;
+        }
+
+        .breadcrumb-item:last-child::after {
+            content: "";
+        }
+
+        /* Основной контент */
+        .car-details-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Галерея */
+        .car-gallery {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .main-image {
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: #f5f5f5;
+        }
+
+        .thumbnail-item {
+            height: 80px;
+            overflow: hidden;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .thumbnail-item:hover,
+        .thumbnail-item.active {
+            border-color: #d50032;
+        }
+
+        .thumbnail-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Информация об автомобиле */
+        .car-info {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .car-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .car-header h1 {
+            font-size: 28px;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .car-price {
+            font-size: 24px;
+            color: #d50032;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Характеристики */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .spec-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spec-icon {
+            width: 40px;
+            height: 40px;
+            background: #d50032;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .spec-details span {
+            display: block;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .spec-details strong {
+            font-size: 16px;
+            color: #222;
+        }
+
+        /* Табы */
+        .car-tabs {
+            margin: 30px 0;
+        }
+
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 16px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover,
+        .tab-btn.active {
+            color: #d50032;
+            border-bottom-color: #d50032;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li i {
+            color: #d50032;
+        }
+
+        /* Кнопки действий */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #d50032;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b3002a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #222;
+            transform: translateY(-2px);
+        }
+
+        /* Конфигуратор */
+        .configurator {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .configurator h2 {
+            color: #222;
+            margin-bottom: 25px;
+        }
+
+        .config-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .option-group {
+            margin-bottom: 25px;
+        }
+
+        .option-group h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        /* Цвета */
+        .color-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover,
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        /* Дополнительные характеристики */
+        .tech-specs {
+            margin-top: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tech-specs h2 {
+            color: #222;
+            margin-bottom: 25px;
+        }
+
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .specs-table tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        .specs-table td {
+            padding: 12px;
+        }
+
+        .specs-table td:first-child {
+            width: 40%;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Похожие автомобили */
+        .similar-cars {
+            margin-top: 60px;
+        }
+
+        .similar-cars h2 {
+            color: #222;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .similar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .car-details-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .thumbnail-gallery {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .thumbnail-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .tab-buttons {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            .tab-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-image {
+                height: 250px;
+            }
+            
+            .thumbnail-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Стили для статуса автомобиля */
+        .car-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .status-available {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-sold {
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* Иконки характеристик */
+        .spec-icon i {
+            font-size: 18px;
+        }
+
+        /* Анимация загрузки */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #d50032;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="src-header">
+        <div class="logo">SRC<span>Avto</span></div>
+        <nav>
+            <a href="index.html">Басты бет</a>
+            <a href="cars.html">Көліктер</a>
+            <a href="masters.html">Мастерлер</a>
+            <a href="company.html">Компания</a>
+            <a href="client.html">Заявка қалдыру</a>
+            <a href="admin.html">Админ</a>
+        </nav>
+    </header>
+
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs">
+        <div class="container">
+            <div class="breadcrumb-item">
+                <a href="index.html">Басты бет</a>
+            </div>
+            <div class="breadcrumb-item">
+                <a href="cars.html">Көліктер</a>
+            </div>
+            <div class="breadcrumb-item" id="currentBreadcrumb">
+                Автомобиль
+            </div>
+        </div>
+    </div>
+
+    <!-- Загрузчик -->
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Автомобиль деректері жүктелуде...</p>
+    </div>
+
+    <!-- Основной контент -->
+    <main class="car-details-section" id="carDetails" style="display: none;">
+        <div class="container">
+            <div class="car-details-content">
+                <!-- Галерея -->
+                <div class="car-gallery">
+                    <div class="main-image">
+                        <img id="mainCarImage" src="" alt="Автомобиль">
+                    </div>
+                    <div class="thumbnail-gallery" id="thumbnailGallery">
+                        <!-- Миниатюры будут загружены через JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Информация об автомобиле -->
+                <div class="car-info">
+                    <div class="car-header">
+                        <h1 id="carTitle">Автомобиль</h1>
+                        <div class="car-price" id="carPrice">0 ₸</div>
+                        <div id="carStatus"></div>
+                    </div>
+
+                    <div class="car-specs">
+                        <div class="specs-grid" id="specsGrid">
+                            <!-- Характеристики будут загружены через JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Табы с информацией -->
+                    <div class="car-tabs">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" data-tab="description">Сипаттама</button>
+                            <button class="tab-btn" data-tab="features">Ерекшеліктер</button>
+                            <button class="tab-btn" data-tab="tech">Техникалық сипаттама</button>
+                        </div>
+
+                        <div class="tab-content active" id="descriptionTab">
+                            <p id="carDescription">Сипаттама жүктелуде...</p>
+                        </div>
+
+                        <div class="tab-content" id="featuresTab">
+                            <ul class="features-list" id="featuresList">
+                                <!-- Особенности будут загружены через JavaScript -->
+                            </ul>
+                        </div>
+
+                        <div class="tab-content" id="techTab">
+                            <table class="specs-table" id="techSpecsTable">
+                                <!-- Технические характеристики будут загружены через JavaScript -->
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="action-buttons">
+                        <button class="btn-primary" id="testDriveBtn">
+                            <i class="fas fa-car"></i> Тест-драйвке жазылу
+                        </button>
+                        <button class="btn-secondary" id="tradeInBtn">
+                            <i class="fas fa-exchange-alt"></i> Trade-in
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Конфигуратор -->
+            <div class="configurator">
+                <h2>Көңілді конфигуратор</h2>
+                <div class="config-options">
+                    <div class="option-group">
+                        <h3>Түс таңдау</h3>
+                        <div class="color-options">
+                            <div class="color-option" style="background: #ffffff; border: 1px solid #ddd;" 
+                                 data-color="white" data-image="k8-white.jpg"></div>
+                            <div class="color-option" style="background: #000000;" 
+                                 data-color="black" data-image="k8-black.jpg"></div>
+                            <div class="color-option" style="background: #c0c0c0;" 
+                                 data-color="silver" data-image="k8-silver.jpg"></div>
+                            <div class="color-option" style="background: #007bff;" 
+                                 data-color="blue" data-image="k8-blue.jpg"></div>
+                            <div class="color-option" style="background: #e4002b;" 
+                                 data-color="red" data-image="k8-red.jpg"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="option-group">
+                        <h3>Дискілер</h3>
+                        <div class="color-options">
+                            <div class="color-option" style="background: #333; color: white; display: flex; align-items: center; justify-content: center;"
+                                 data-wheels="17">17"</div>
+                            <div class="color-option" style="background: #333; color: white; display: flex; align-items: center; justify-content: center;"
+                                 data-wheels="18">18"</div>
+                            <div class="color-option" style="background: #333; color: white; display: flex; align-items: center; justify-content: center;"
+                                 data-wheels="19">19"</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Технические характеристики -->
+            <div class="tech-specs">
+                <h2>Толық техникалық сипаттама</h2>
+                <table class="specs-table" id="fullSpecsTable">
+                    <!-- Полные характеристики будут загружены через JavaScript -->
+                </table>
+            </div>
+
+            <!-- Похожие автомобили -->
+            <div class="similar-cars" id="similarCarsSection">
+                <h2>Ұқсас автомобильдер</h2>
+                <div class="similar-grid" id="similarCarsGrid">
+                    <!-- Похожие автомобили будут загружены через JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="src-footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>SRC Avto</h3>
+                <p>Сапа мен сенімділік — біздің басты қағидатымыз. Жаңа көлігіңді бүгін таңда!</p>
+            </div>
+            <div class="footer-section">
+                <h3>Пайдалы сілтемелер</h3>
+                <ul>
+                    <li><a href="index.html">Басты бет</a></li>
+                    <li><a href="cars.html">Көліктер</a></li>
+                    <li><a href="masters.html">Мастерлер</a></li>
+                    <li><a href="company.html">Компания туралы</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Байланыс</h3>
+                <p>📞 +7 (700) 123-45-67</p>
+                <p>📍 Астана, Қазақстан</p>
+                <p>✉️ info@srcavto.kz</p>
+            </div>
+            <div class="footer-section">
+                <h3>Әлеуметтік желілер</h3>
+                <div class="social">
+                    <a href="#"><i class="fab fa-instagram" aria-label="Instagram" style="font-size:28px;color:#fff"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f" aria-label="Facebook" style="font-size:28px;color:#fff"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp" aria-label="WhatsApp" style="font-size:28px;color:#fff"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2025 SRC Avto. Барлық құқықтар қорғалған.
+        </div>
+    </footer>
+
+    <script>
+        // Получаем ID автомобиля из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const carId = urlParams.get('id');
+
+        // Глобальные переменные
+        let currentCar = null;
+        let similarCars = [];
+
+        // Загрузка данных автомобиля
+        async function loadCarDetails() {
+            try {
+                if (!carId) {
+                    throw new Error('Автомобиль ID табылмады');
+                }
+
+                // Показать загрузчик
+                document.getElementById('loader').classList.add('active');
+
+                // Загрузить все автомобили
+                const response = await fetch('/api/cars');
+                const allCars = await response.json();
+                
+                // Найти текущий автомобиль
+                const car = allCars.find(c => c.id == carId);
+                
+                if (!car) {
+                    throw new Error('Автомобиль табылмады');
+                }
+
+                currentCar = car;
+                
+                // Загрузить похожие автомобили (той же марки, кроме текущего)
+                similarCars = allCars.filter(c => 
+                    c.brand === car.brand && 
+                    c.id != carId && 
+                    c.available
+                ).slice(0, 3);
+
+                // Обновить интерфейс
+                updateCarDetails(car);
+                loadSimilarCars();
+                
+                // Скрыть загрузчик и показать контент
+                document.getElementById('loader').classList.remove('active');
+                document.getElementById('carDetails').style.display = 'block';
+
+            } catch (error) {
+                console.error('Автомобиль жүктеу қатесі:', error);
+                document.getElementById('loader').innerHTML = `
+                    <div style="color: #d50032; font-size: 18px; margin-bottom: 20px;">
+                        <i class="fas fa-exclamation-triangle"></i> Қате орын алды
+                    </div>
+                    <p>${error.message}</p>
+                    <button onclick="window.location.href='cars.html'" 
+                            style="margin-top: 20px; padding: 10px 20px; background: #d50032; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        Көліктерге оралу
+                    </button>
+                `;
+            }
+        }
+
+        // Обновление данных автомобиля
+        function updateCarDetails(car) {
+            // Заголовок
+            document.getElementById('carTitle').textContent = `${car.brand} ${car.model}`;
+            document.getElementById('currentBreadcrumb').textContent = `${car.brand} ${car.model}`;
+            
+            // Цена
+            const price = car.price ? car.price.toLocaleString('kk-KZ') + ' ₸' : 'Бағасы белгісіз';
+            document.getElementById('carPrice').textContent = price;
+            
+            // Статус
+            const statusElement = document.getElementById('carStatus');
+            if (car.available) {
+                statusElement.innerHTML = '<span class="car-status status-available">Қолжетімді</span>';
+            } else {
+                statusElement.innerHTML = '<span class="car-status status-sold">Сатылған</span>';
+                document.getElementById('testDriveBtn').disabled = true;
+                document.getElementById('testDriveBtn').style.opacity = '0.5';
+                document.getElementById('tradeInBtn').disabled = true;
+                document.getElementById('tradeInBtn').style.opacity = '0.5';
+            }
+            
+            // Основное изображение
+            const mainImage = document.getElementById('mainCarImage');
+            mainImage.src = car.image || demoImage('SRC Avto');
+            mainImage.alt = `${car.brand} ${car.model}`;
+            
+            // Миниатюры
+            const thumbnailGallery = document.getElementById('thumbnailGallery');
+            const thumbnails = [car.image || demoImage(`${car.brand} ${car.model}`)];
+            
+            thumbnailGallery.innerHTML = '';
+            thumbnails.forEach((thumb, index) => {
+                const thumbnail = document.createElement('div');
+                thumbnail.className = `thumbnail-item ${index === 0 ? 'active' : ''}`;
+                thumbnail.innerHTML = `<img src="${thumb}" alt="Көрініс ${index + 1}">`;
+                thumbnail.addEventListener('click', () => {
+                    mainImage.src = thumb;
+                    document.querySelectorAll('.thumbnail-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    thumbnail.classList.add('active');
+                });
+                thumbnailGallery.appendChild(thumbnail);
+            });
+            
+            // Характеристики
+            const specsGrid = document.getElementById('specsGrid');
+            const specs = [
+                { icon: 'fas fa-tachometer-alt', label: 'Жылдамдық', value: car.engine ? '240 км/сағ' : '-' },
+                { icon: 'fas fa-gas-pump', label: 'Жанармай', value: 'Бензин' },
+                { icon: 'fas fa-cogs', label: 'Қозғалыс беру', value: 'Автомат' },
+                { icon: 'fas fa-users', label: 'Орындар', value: '5' },
+                { icon: 'fas fa-paint-brush', label: 'Түс', value: car.color || '-' },
+                { icon: 'fas fa-calendar-alt', label: 'Жылы', value: car.year || '-' }
+            ];
+            
+            specsGrid.innerHTML = specs.map(spec => `
+                <div class="spec-item">
+                    <div class="spec-icon">
+                        <i class="${spec.icon}"></i>
+                    </div>
+                    <div class="spec-details">
+                        <span>${spec.label}</span>
+                        <strong>${spec.value}</strong>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Описание
+            document.getElementById('carDescription').textContent = 
+                car.description || `${car.brand} ${car.model} - заманауи дизайн, жоғары сенімділік және әрқайсысының мұқтаждығына сай конфигурация.`;
+            
+            // Особенности
+            const featuresList = document.getElementById('featuresList');
+            const features = car.features || [
+                'Панорамалық күнбағыс',
+                'Жасақталған медиа жүйесі',
+                'Алдыңғы және артқы паркинг сенсорлары',
+                'Жағдай адаптивті шамы',
+                'Алдыңғы жылыту орындықтары',
+                'Телематика жүйесі',
+                'Автономды тежеу жүйесі',
+                'Жол белгілерін тану'
+            ];
+            
+            featuresList.innerHTML = features.map(feature => `
+                <li><i class="fas fa-check"></i> ${feature}</li>
+            `).join('');
+            
+            // Технические характеристики
+            const techSpecsTable = document.getElementById('techSpecsTable');
+            const techSpecs = [
+                { label: 'Бренд', value: car.brand || '-' },
+                { label: 'Модель', value: car.model || '-' },
+                { label: 'Жылы', value: car.year || '-' },
+                { label: 'Қозғалтқыш', value: car.engine || '-' },
+                { label: 'Қуаты', value: car.engine ? '198 а.к.' : '-' },
+                { label: 'Момент', value: car.engine ? '248 Нм' : '-' },
+                { label: 'Қозғалтқыш беру', value: '8-жылдамдықты автомат' },
+                { label: 'Шынтақ тежеу', value: 'Дискілі, алдыңғы және артқы' },
+                { label: 'Өлшемдері (ұзындық/ен/биіктік)', value: '4995/1875/1465 мм' },
+                { label: 'Дөңгелек базасы', value: '2900 мм' }
+            ];
+            
+            techSpecsTable.innerHTML = techSpecs.map(spec => `
+                <tr>
+                    <td>${spec.label}</td>
+                    <td>${spec.value}</td>
+                </tr>
+            `).join('');
+            
+            // Полные технические характеристики
+            const fullSpecsTable = document.getElementById('fullSpecsTable');
+            const fullSpecs = [
+                { category: 'Қозғалтқыш', specs: [
+                    { name: 'Типі', value: 'Бензин' },
+                    { name: 'Көлемі', value: car.engine || '-' },
+                    { name: 'Қуаты', value: '198 а.к.' },
+                    { name: 'Момент', value: '248 Нм' }
+                ]},
+                { category: 'Трансмиссия', specs: [
+                    { name: 'Типі', value: 'Автомат' },
+                    { name: 'Жылдамдықтар', value: '8' },
+                    { name: 'Жетек түрі', value: 'Алдыңғы' }
+                ]},
+                { category: 'Өлшемдер', specs: [
+                    { name: 'Ұзындығы', value: '4995 мм' },
+                    { name: 'Ені', value: '1875 мм' },
+                    { name: 'Биіктігі', value: '1465 мм' },
+                    { name: 'Дөңгелек базасы', value: '2900 мм' }
+                ]},
+                { category: 'Орамдылық', specs: [
+                    { name: 'Макс. жылдамдық', value: '240 км/сағ' },
+                    { name: '0-100 км/сағ үдеуі', value: '8.2 сек' },
+                    { name: 'Жанармай шығыны', value: '8.5 л/100 км' }
+                ]}
+            ];
+            
+            fullSpecsTable.innerHTML = fullSpecs.map(category => `
+                <tr><td colspan="2" style="background: #f8f9fa; font-weight: bold; padding: 15px;">${category.category}</td></tr>
+                ${category.specs.map(spec => `
+                    <tr>
+                        <td>${spec.name}</td>
+                        <td>${spec.value}</td>
+                    </tr>
+                `).join('')}
+            `).join('');
+        }
+
+        // Загрузка похожих автомобилей
+        function loadSimilarCars() {
+            const similarCarsGrid = document.getElementById('similarCarsGrid');
+            const similarCarsSection = document.getElementById('similarCarsSection');
+            
+            if (similarCars.length === 0) {
+                similarCarsSection.style.display = 'none';
+                return;
+            }
+            
+            similarCarsGrid.innerHTML = similarCars.map(car => `
+                <div class="model-card">
+                    <img src="${car.image || demoImage('SRC Avto')}" 
+                         alt="${car.brand} ${car.model}">
+                    <h3>${car.brand} ${car.model}</h3>
+                    <p><strong>Жылы:</strong> ${car.year || '-'}</p>
+                    <p><strong>Қозғалтқыш:</strong> ${car.engine || '-'}</p>
+                    <p><strong>Бағасы:</strong> ${car.price ? car.price.toLocaleString('kk-KZ') + ' ₸' : '-'}</p>
+                    <button onclick="window.location.href='car-details.html?id=${car.id}'">Толығырақ</button>
+                </div>
+            `).join('');
+        }
+
+        // Управление табами
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                // Обновить активные кнопки
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                button.classList.add('active');
+                
+                // Показать активный контент
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabId}Tab`).classList.add('active');
+            });
+        });
+
+        // Конфигуратор цветов
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const color = this.getAttribute('data-color');
+                const image = this.getAttribute('data-image');
+                
+                // Обновить активный цвет
+                document.querySelectorAll('.color-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Обновить изображение автомобиля
+                const mainImage = document.getElementById('mainCarImage');
+                mainImage.src = image || mainImage.src;
+            });
+        });
+
+        // Конфигуратор дисков
+        document.querySelectorAll('[data-wheels]').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('[data-wheels]').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Кнопка тест-драйва
+        document.getElementById('testDriveBtn').addEventListener('click', () => {
+            if (!currentCar.available) {
+                alert('Бұл автомобиль сатылған, тест-драйвке жазылу мүмкін емес.');
+                return;
+            }
+            
+            const carName = `${currentCar.brand} ${currentCar.model}`;
+            localStorage.setItem('selectedCar', carName);
+            window.location.href = 'client.html';
+        });
+
+        // Кнопка Trade-in
+        document.getElementById('tradeInBtn').addEventListener('click', () => {
+            if (!currentCar.available) {
+                alert('Бұл автомобиль сатылған, Trade-in қызметі мүмкін емес.');
+                return;
+            }
+            
+            const name = prompt('Есіміңіз:');
+            const phone = prompt('Телефон нөміріңіз:');
+            const currentCarModel = prompt('Қазіргі автомобиліңіздің моделі:');
+            
+            if (name && phone && currentCarModel) {
+                alert(`Сәтті! ${name}, сіздің Trade-in сұрауыңыз қабылданды. Байланысқа шығамыз.`);
+                
+                // Сохранить заявку
+                const request = {
+                    name: name,
+                    phone: phone,
+                    currentCar: currentCarModel,
+                    desiredCar: `${currentCar.brand} ${currentCar.model}`,
+                    date: new Date().toISOString(),
+                    type: 'trade-in'
+                };
+                
+                // Отправить на сервер (пример)
+                fetch('/api/requests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(request)
+                }).catch(err => console.error('Қате:', err));
+            }
+        });
+
+        // Загрузить данные при загрузке страницы
+        document.addEventListener('DOMContentLoaded', loadCarDetails);
+    </script>
+</body>
+</html>

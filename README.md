@@ -1,2 +1,10 @@
-# src-avto
-SRC Avto: demo car dealership website
+# SRC Avto
+
+Демо-сайт автосалона: каталог, карточка автомобиля, заявка, отчёты и админ-панель.
+
+- Сайт: https://sultanrahmetov5.github.io/src-avto/
+- Админ-панель (демо): `admin` / `admin123`
+- Автосалон вымышленный, данные тестовые. Всё сохраняется только в браузере посетителя (`demo-api.js`).
+- Авторы фото: `credits.html`
+
+Стек: HTML, CSS, JavaScript, Bootstrap, Chart.js. Автор: Султан Рахметов.

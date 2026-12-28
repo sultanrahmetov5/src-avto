@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <script src="demo-api.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRC Avto — Көліктер</title>
+  <link rel="stylesheet" href="vendor/fa/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { margin:0; font-family:'Segoe UI', sans-serif; background:#f8f8f8; color:#222; }
+    .src-header { 
+        background: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 60px;
+        border-bottom: 1px solid #ddd;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .logo { font-size:28px; font-weight:bold; color:#000; }
+    .logo span { color:#d80000; }
+    nav a { 
+        text-decoration: none;
+        color: #222;
+        margin: 0 18px;
+        font-weight: 600;
+        position: relative;
+        transition: 0.3s;
+    }
+    nav a:hover, nav a.active { color: #d80000; }
+    .hero { 
+        position:relative; 
+        height:400px; 
+        background-size:cover; 
+        background-position:center; 
+        display:flex; 
+        align-items:center; 
+        justify-content:center; 
+        color:#fff; 
+        text-align:center; 
+    }
+    .hero-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); }
+    .hero-content { position:relative; z-index:1; }
+    .models { padding:50px 20px; max-width:1200px; margin:0 auto; }
+    .models h2 { text-align:center; margin-bottom:40px; font-size:32px; }
+    .model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+    .model-card { 
+        background:#fff; 
+        border-radius:10px; 
+        overflow:hidden; 
+        box-shadow:0 4px 10px rgba(0,0,0,0.1); 
+        text-align:center; 
+        transition:transform 0.3s;
+    }
+    .model-card:hover { transform:translateY(-5px); }
+    .model-card img { width:100%; height:200px; object-fit:cover; }
+    .model-card h3 { margin:15px 0 5px; font-size:20px; }
+    .model-card p { margin:0 0 15px; color:#555; }
+    .model-card button { 
+        margin-bottom:15px; 
+        padding:10px 20px; 
+        border:none; 
+        background:#d80000; 
+        color:#fff; 
+        cursor:pointer; 
+        border-radius:5px;
+        transition: background 0.3s;
+    }
+    .model-card button:hover { background:#b30000; }
+    
+    .src-footer {
+      background: #0b141a;
+      color: #ccc;
+      padding: 60px 8% 20px;
+      font-size: 15px;
+    }
+    .footer-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 40px;
+    }
+    .footer-section h3 {
+      color: #fff;
+      margin-bottom: 15px;
+      font-size: 17px;
+      border-bottom: 2px solid #d80000;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+    .footer-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .footer-section ul li a {
+      color: #ccc;
+      text-decoration: none;
+    }
+    .footer-bottom {
+      text-align: center;
+      border-top: 1px solid #222;
+      margin-top: 30px;
+      padding-top: 15px;
+      color: #999;
+    }
+    
+    .lang-switch { display:flex; gap:10px; }
+    .lang-switch button { 
+        padding:5px 15px; 
+        background:transparent; 
+        border:1px solid #fff; 
+        color:#fff; 
+        cursor:pointer; 
+        border-radius:3px; 
+    }
+    
+    /* Мобильдік үйлесімділік */
+    @media (max-width: 768px) {
+      .src-header { padding: 10px 20px; flex-direction: column; gap: 10px; }
+      .model-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 36px; }
+      .footer-container { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="src-header">
+    <div class="logo">SRC<span>Avto</span></div>
+    <nav>
+      <a href="index.html">Басты бет</a>
+      <a href="cars.html" class="active">Көліктер</a>
+      <a href="masters.html">Мастерлер</a>
+      <a href="company.html">Компания</a>
+      <a href="client.html">Заявка қалдыру</a>
+      <a href="admin.html">Админ</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" style="background-image:url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1950&q=80');">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1 style="font-size: 48px; margin-bottom: 15px;">Біздің көліктер</h1>
+      <p style="font-size: 18px;">SRC Avto — заманауи стиль мен сенімділіктің үйлесімі.</p>
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section class="models">
+    <h2>Модельдер тізімі</h2>
+    <div class="model-grid" id="carsGrid">
+      <!-- Көліктер мұнда JavaScript арқылы жүктеледі -->
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="src-footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3>SRC Avto Kazakhstan</h3>
+        <p>Сапа мен сенімділік — біздің басты қағидатымыз. Жаңа көлігіңді бүгін таңда!</p>
+      </div>
+      <div class="footer-section">
+        <h3>Пайдалы сілтемелер</h3>
+        <ul>
+          <li><a href="index.html">Басты бет</a></li>
+          <li><a href="cars.html">Көліктер</a></li>
+          <li><a href="masters.html">Мастерлер</a></li>
+          <li><a href="company.html">Компания туралы</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Байланыс</h3>
+        <p>📞 +7 (700) 123-45-67</p>
+        <p>📍 Астана, Қазақстан</p>
+        <p>✉️ info@srcavto.kz</p>
+      </div>
+      <div class="footer-section">
+        <h3>Әлеуметтік желілер</h3>
+        <div style="display: flex; gap: 15px; margin-top: 10px;">
+          <a href="#"><i class="fab fa-instagram" aria-label="Instagram" style="font-size:28px;color:#fff"></i></a>
+          <a href="#"><i class="fab fa-facebook-f" aria-label="Facebook" style="font-size:28px;color:#fff"></i></a>
+          <a href="#"><i class="fab fa-whatsapp" aria-label="WhatsApp" style="font-size:28px;color:#fff"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 SRC Avto. Барлық құқықтар қорғалған.
+    </div>
+  </footer>
+
+  <script>
+    // Көліктерді жүктеу
+    async function loadCars() {
+      try {
+        const response = await fetch('/api/cars');
+        const cars = await response.json();
+        
+        const grid = document.getElementById('carsGrid');
+        grid.innerHTML = '';
+        
+        if (cars.length === 0) {
+          grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 40px;">Көліктер жоқ</p>';
+          return;
+        }
+        
+        // Тек қолжетімді көліктерді көрсету
+        const availableCars = cars.filter(car => car.available);
+        
+        availableCars.forEach(car => {
+          const card = document.createElement('div');
+          card.className = 'model-card';
+          card.innerHTML = `
+            <img src="${car.image || demoImage('SRC Avto')}" alt="${car.brand} ${car.model}">
+            <h3>${car.brand} ${car.model}</h3>
+            <p><strong>Жылы:</strong> ${car.year || '-'}</p>
+            <p><strong>Қозғалтқыш:</strong> ${car.engine || '-'}</p>
+            <p><strong>Бағасы:</strong> ${car.price ? car.price.toLocaleString('kk-KZ') + ' ₸' : '-'}</p>
+            <button onclick="openDetails(${car.id})">Толығырақ</button>
+            <button onclick="openRequestForm('${car.brand}', '${car.model}')" style="background: #333; margin-left: 5px;">Заявка қалдыру</button>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (error) {
+        console.error('Көліктерді жүктеу қатесі:', error);
+        document.getElementById('carsGrid').innerHTML = 
+          '<p style="text-align: center; grid-column: 1/-1; padding: 40px; color: red;">Деректерді жүктеу қатесі</p>';
+      }
+    }
+    
+    function openDetails(id) {
+        window.location.href = `car-details.html?id=${id}`;
+    }
+    
+    function openRequestForm(brand, model) {
+      localStorage.setItem('selectedCar', `${brand} ${model}`);
+      window.location.href = 'client.html';
+    }
+    
+    // Бет жүктелгенде көліктерді жүктеу
+    document.addEventListener('DOMContentLoaded', loadCars);
+  </script>
+</body>
+</html>

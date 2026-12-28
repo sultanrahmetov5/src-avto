@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <script src="demo-api.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панелі - SRC Avto</title>
+    <link href="vendor/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/fa/css/all.min.css">
+    <style>
+        :root {
+            --kia-red: #d50032;
+            --kia-dark: #1a1a1a;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .admin-header {
+            background: var(--kia-dark);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .admin-sidebar {
+            background: white;
+            min-height: calc(100vh - 80px);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .admin-content {
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .nav-link {
+            color: #333;
+            padding: 12px 20px;
+            border-radius: 5px;
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--kia-red);
+            color: white;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--kia-red);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--kia-red);
+        }
+        
+        .btn-kia {
+            background-color: var(--kia-red);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-kia:hover {
+            background-color: #b3002a;
+            color: white;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        
+        .master-performance {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .master-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Кіру бөлімі -->
+    <div id="loginSection" class="login-container">
+        <div class="text-center mb-4">
+            <h2>Админ панеліне кіру</h2>
+            <p class="text-muted">SRC Avto басқару жүйесі</p>
+        </div>
+        
+        <p class="text-center text-muted">Демо кіру: <b>admin</b> / <b>admin123</b></p>
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="username" class="form-label">Пайдаланушы аты</label>
+                <input type="text" class="form-control" id="username" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Құпия сөз</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-kia">Кіру</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Админ панелі -->
+    <div id="adminPanel" style="display: none;">
+        <!-- Үстіңгі баған -->
+        <header class="admin-header">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">SRC Avto - Админ панелі</h3>
+                    </div>
+                    <div>
+                        <span id="adminWelcome">Админ</span>
+                        <button class="btn btn-outline-light btn-sm ms-3" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Шығу
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Бүйірлік мәзір -->
+                <div class="col-md-3 col-lg-2 admin-sidebar">
+                    <nav class="nav flex-column p-3">
+                        <a class="nav-link active" href="#" data-tab="dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i> Бақылау тақтасы
+                        </a>
+                        <a class="nav-link" href="#" data-tab="masters">
+                            <i class="fas fa-user-tie me-2"></i> Мастерлер
+                        </a>
+                        <a class="nav-link" href="#" data-tab="clients">
+                            <i class="fas fa-users me-2"></i> Клиенттер
+                        </a>
+                        <a class="nav-link" href="#" data-tab="cars">
+                            <i class="fas fa-car me-2"></i> Көліктер
+                        </a>
+                        <a class="nav-link" href="#" data-tab="sales">
+                            <i class="fas fa-shopping-cart me-2"></i> Сатылымдар
+                        </a>
+                        <a class="nav-link" href="#" data-tab="expenses">
+                            <i class="fas fa-money-bill-wave me-2"></i> Шығындар
+                        </a>
+                        <a class="nav-link" href="#" data-tab="reports">
+                            <i class="fas fa-chart-bar me-2"></i> Есептер
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Негізгі мазмұн -->
+                <div class="col-md-9 col-lg-10 admin-content">
+                    <!-- Бақылау тақтасы -->
+                    <div id="dashboardTab" class="tab-content">
+                        <h2 class="mb-4">Бақылау тақтасы</h2>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="totalCars">0</div>
+                                    <div>Барлық көліктер</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="soldCars">0</div>
+                                    <div>Сатылған көліктер</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="totalClients">0</div>
+                                    <div>Клиенттер</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="stat-number" id="totalRevenue">0</div>
+                                    <div>Жалпы табыс (₸)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="stat-card">
+                                    <h4>Мастерлердің өнімділігі</h4>
+                                    <div id="masterPerformance"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stat-card">
+                                    <h4>Соңғы сатылымдар</h4>
+                                    <div id="recentSalesList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Мастерлер бөлімі -->
+                    <div id="mastersTab" class="tab-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Мастерлерді басқару</h2>
+                            <button class="btn btn-kia" data-bs-toggle="modal" data-bs-target="#addMasterModal">
+                                <i class="fas fa-plus me-2"></i> Жаңа мастер
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Аты</th>
+                                        <th>Лауазымы</th>
+                                        <th>Айлық мақсат</th>
+                                        <th>Орындалуы</th>
+                                        <th>Әрекеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mastersTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Клиенттер бөлімі -->
+                    <div id="clientsTab" class="tab-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Клиенттерді басқару</h2>
+                            <button class="btn btn-kia" data-bs-toggle="modal" data-bs-target="#addClientModal">
+                                <i class="fas fa-plus me-2"></i> Жаңа клиент
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Аты</th>
+                                        <th>Телефон</th>
+                                        <th>Заявкалар</th>
+                                        <th>Әрекеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Көліктер бөлімі -->
+                    <div id="carsTab" class="tab-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Көліктерді басқару</h2>
+                            <button class="btn btn-kia" data-bs-toggle="modal" data-bs-target="#addCarModal">
+                                <i class="fas fa-plus me-2"></i> Жаңа көлік
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Бренд</th>
+                                        <th>Модель</th>
+                                        <th>Жылы</th>
+                                        <th>Қозғалтқыш</th>
+                                        <th>Бағасы</th>
+                                        <th>Әрекеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="carsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Сатылымдар бөлімі -->
+                    <div id="salesTab" class="tab-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Сатылымдарды басқару</h2>
+                            <button class="btn btn-kia" data-bs-toggle="modal" data-bs-target="#addSaleModal">
+                                <i class="fas fa-plus me-2"></i> Жаңа сатылым
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Клиент</th>
+                                        <th>Көлік</th>
+                                        <th>Мастер</th>
+                                        <th>Бағасы</th>
+                                        <th>Күні</th>
+                                        <th>Әрекеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="salesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Шығындар бөлімі -->
+                    <div id="expensesTab" class="tab-content" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Шығындарды басқару</h2>
+                            <button class="btn btn-kia" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                                <i class="fas fa-plus me-2"></i> Жаңа шығын
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Санат</th>
+                                        <th>Сипаттама</th>
+                                        <th>Сомасы</th>
+                                        <th>Күні</th>
+                                        <th>Әрекеттер</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expensesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Есептер бөлімі -->
+                    <div id="reportsTab" class="tab-content" style="display: none;">
+                        <h2 class="mb-4">Есептер және статистика</h2>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="stat-card">
+                                    <h4>Айлық сатылымдар</h4>
+                                    <canvas id="monthlySalesChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stat-card">
+                                    <h4>Шығындардың бөлінуі</h4>
+                                    <canvas id="expensesChart" width="400" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="stat-card">
+                                    <h4>Компанияның қаржылық есебі</h4>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="text-center p-3">
+                                                <h3 id="totalIncome">0 ₸</h3>
+                                                <p>Жалпы табыс</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-center p-3">
+                                                <h3 id="totalExpenses">0 ₸</h3>
+                                                <p>Жалпы шығын</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-center p-3">
+                                                <h3 id="netProfit">0 ₸</h3>
+                                                <p>Таза пайда</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-kia mt-3" onclick="generateFinancialReport()">
+                                        <i class="fas fa-download me-2"></i> Қаржылық есепті жүктеу
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модаль терезелер -->
+    <!-- Жаңа мастер қосу -->
+    <div class="modal fade" id="addMasterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Жаңа мастер қосу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMasterForm">
+                        <div class="mb-3">
+                            <label for="masterName" class="form-label">Аты</label>
+                            <input type="text" class="form-control" id="masterName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="masterPosition" class="form-label">Лауазымы</label>
+                            <input type="text" class="form-control" id="masterPosition" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="masterTarget" class="form-label">Айлық мақсат (автомобиль саны)</label>
+                            <input type="number" class="form-control" id="masterTarget" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="masterSpecialization" class="form-label">Мамандануы</label>
+                            <input type="text" class="form-control" id="masterSpecialization">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="button" class="btn btn-kia" onclick="addMaster()">Қосу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Жаңа клиент қосу (бастапқыдан) -->
+    <div class="modal fade" id="addClientModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Жаңа клиент қосу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addClientForm">
+                        <div class="mb-3">
+                            <label for="clientName" class="form-label">Аты</label>
+                            <input type="text" class="form-control" id="clientName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="clientPhone" class="form-label">Телефон</label>
+                            <input type="text" class="form-control" id="clientPhone" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="button" class="btn btn-kia" onclick="addClient()">Қосу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Жаңа көлік қосу -->
+    <div class="modal fade" id="addCarModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Жаңа көлік қосу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCarForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="carBrand" class="form-label">Бренд</label>
+                                <input type="text" class="form-control" id="carBrand" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carModel" class="form-label">Модель</label>
+                                <input type="text" class="form-control" id="carModel" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="carYear" class="form-label">Жылы</label>
+                                <input type="number" class="form-control" id="carYear" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="carEngine" class="form-label">Қозғалтқыш</label>
+                                <input type="text" class="form-control" id="carEngine" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="carPrice" class="form-label">Бағасы (₸)</label>
+                            <input type="number" class="form-control" id="carPrice" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="carImage" class="form-label">Сурет URL</label>
+                            <input type="text" class="form-control" id="carImage">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="button" class="btn btn-kia" onclick="addCar()">Қосу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Жаңа сатылым қосу -->
+    <div class="modal fade" id="addSaleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Жаңа сатылым қосу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addSaleForm">
+                        <div class="mb-3">
+                            <label for="saleCarId" class="form-label">Көлік</label>
+                            <select class="form-control" id="saleCarId" required>
+                                <option value="">Көлік таңдаңыз</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="saleClientId" class="form-label">Клиент</label>
+                            <select class="form-control" id="saleClientId" required>
+                                <option value="">Клиент таңдаңыз</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="saleMasterId" class="form-label">Мастер</label>
+                            <select class="form-control" id="saleMasterId" required>
+                                <option value="">Мастер таңдаңыз</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="salePrice" class="form-label">Сатылым бағасы (₸)</label>
+                            <input type="number" class="form-control" id="salePrice" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="button" class="btn btn-kia" onclick="addSale()">Қосу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Жаңа шығын қосу -->
+    <div class="modal fade" id="addExpenseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Жаңа шығын қосу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addExpenseForm">
+                        <div class="mb-3">
+                            <label for="expenseCategory" class="form-label">Санат</label>
+                            <select class="form-control" id="expenseCategory" required>
+                                <option value="">Таңдаңыз</option>
+                                <option value="Жалақы">Жалақы</option>
+                                <option value="Коммуналдық">Коммуналдық</option>
+                                <option value="Маркетинг">Маркетинг</option>
+                                <option value="Техникалық қызмет">Техникалық қызмет</option>
+                                <option value="Аренда">Аренда</option>
+                                <option value="Басқа">Басқа</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="expenseDescription" class="form-label">Сипаттама</label>
+                            <input type="text" class="form-control" id="expenseDescription" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="expenseAmount" class="form-label">Сомасы (₸)</label>
+                            <input type="number" class="form-control" id="expenseAmount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="expenseDate" class="form-label">Күні</label>
+                            <input type="date" class="form-control" id="expenseDate" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Бас тарту</button>
+                    <button type="button" class="btn btn-kia" onclick="addExpense()">Қосу</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/bootstrap.bundle.min.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
