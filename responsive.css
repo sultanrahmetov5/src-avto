@@ -1,0 +1,12 @@
+/* Планшет пен шағын экранға арналған түзетулер */
+@media (max-width: 1250px) {
+  .src-header { padding-left: 24px !important; padding-right: 24px !important; }
+  .src-header nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px !important; }
+  .src-header nav a { margin: 0 !important; padding: 8px 10px !important; white-space: nowrap; }
+}
+.stat-card .stat-number { font-size: clamp(1.2rem, 1.9vw, 2rem); white-space: nowrap; }
+@media (max-width: 600px) {
+  .car-gallery, .car-info, .specs-grid > *, .main-image, .thumbnail-gallery { min-width: 0 !important; }
+  .container { grid-template-columns: minmax(0, 1fr) !important; }
+  .specs-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
